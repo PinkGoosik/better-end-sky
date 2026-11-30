@@ -58,9 +58,12 @@ public class EndSkyRenderer implements AutoCloseable {
 
     private final Minecraft client;
 
+    private final RenderSystem.AutoStorageIndexBuffer quadIndices;
+
     public record IndexedBuffer(GpuBuffer buffer, int indexCount) { }
 
     public EndSkyRenderer() {
+        quadIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         client = Minecraft.getInstance();
         stars1 = buildBuffer(0.1f, 0.30f, 3500, 41315, DefaultVertexFormat.POSITION, this::makeStars);
         stars2 = buildBuffer(0.1f, 0.35f, 2000, 35151, DefaultVertexFormat.POSITION, this::makeStars);
@@ -157,8 +160,7 @@ public class EndSkyRenderer implements AutoCloseable {
             float b,
             float a
     ) {
-        var autoBuf = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        GpuBuffer indexBuffer = autoBuf.getBuffer(vertexBuffer.indexCount());
+        GpuBuffer indexBuffer = quadIndices.getBuffer(vertexBuffer.indexCount());
         var dynamicTransforms = RenderSystem.getDynamicUniforms()
                 .writeTransform(matrices.last().pose(), new Vector4f(r, g, b, a));
 
@@ -170,7 +172,7 @@ public class EndSkyRenderer implements AutoCloseable {
         renderPass.setUniform("DynamicTransforms", dynamicTransforms);
         renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
         renderPass.setVertexBuffer(0, vertexBuffer.buffer.slice());
-        renderPass.setIndexBuffer(indexBuffer, autoBuf.type());
+        renderPass.setIndexBuffer(indexBuffer, quadIndices.type());
         renderPass.drawIndexed(vertexBuffer.indexCount(), 1, 0, 0, 0);
         renderPass.popDebugGroup();
     }
