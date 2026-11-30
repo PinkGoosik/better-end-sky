@@ -8,11 +8,10 @@ import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.SkyRenderer.SkyElement;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -37,13 +36,13 @@ public class EndSkyRenderer implements AutoCloseable {
     private static final Identifier STARS_LOCATION = Mod.id("textures/sky/stars.png");
 
     @Nullable
-    private AbstractTexture nebula1Texture;
+    private TextureHandle nebula1Texture;
     @Nullable
-    private AbstractTexture nebula2Texture;
+    private TextureHandle nebula2Texture;
     @Nullable
-    private AbstractTexture horizonTexture;
+    private TextureHandle horizonTexture;
     @Nullable
-    private AbstractTexture starsTexture;
+    private TextureHandle starsTexture;
 
     private final IndexedBuffer nebula1;
     private final IndexedBuffer nebula2;
@@ -109,38 +108,38 @@ public class EndSkyRenderer implements AutoCloseable {
         if (darkModifier > 0) {
             matrices.pushPose();
             matrices.rotate(new Quaternionf().rotationXYZ(0, time, 0));
-            renderBuffer(renderPass, matrices, horizonTexture, horizon, RenderPipelines.END_SKY, 0.77f, 0.31f, 0.73f, 0.7f * darkModifier);
+            renderBuffer(renderPass, matrices, horizonTexture, horizon, SkyElement.END_SKY, 0.77f, 0.31f, 0.73f, 0.7f * darkModifier);
             matrices.popPose();
 
             matrices.pushPose();
             matrices.rotate(new Quaternionf().rotationXYZ(0, -time, 0));
-            renderBuffer(renderPass, matrices, nebula1Texture, nebula1, RenderPipelines.END_SKY, 0.77f, 0.31f, 0.73f, darkMod2);
+            renderBuffer(renderPass, matrices, nebula1Texture, nebula1, SkyElement.END_SKY, 0.77f, 0.31f, 0.73f, darkMod2);
             matrices.popPose();
 
             matrices.pushPose();
             matrices.rotate(new Quaternionf().rotationXYZ(0, time2, 0));
-            renderBuffer(renderPass, matrices, nebula2Texture, nebula2, RenderPipelines.END_SKY, 0.77f, 0.31f, 0.73f, darkMod2);
+            renderBuffer(renderPass, matrices, nebula2Texture, nebula2, SkyElement.END_SKY, 0.77f, 0.31f, 0.73f, darkMod2);
             matrices.popPose();
 
 
             matrices.pushPose();
             matrices.rotate(new Quaternionf().setAngleAxis(time, axis3.x, axis3.y, axis3.z));
-            renderBuffer(renderPass, matrices, starsTexture, stars3, RenderPipelines.END_SKY, 0.77f, 0.31f, 0.73f, darkMod6);
+            renderBuffer(renderPass, matrices, starsTexture, stars3, SkyElement.END_SKY, 0.77f, 0.31f, 0.73f, darkMod6);
             matrices.popPose();
 
             matrices.pushPose();
             matrices.rotate(new Quaternionf().setAngleAxis(time2, axis4.x, axis4.y, axis4.z));
-            renderBuffer(renderPass, matrices, starsTexture, stars4, RenderPipelines.END_SKY, 1F, 1F, 1F, darkMod6);
+            renderBuffer(renderPass, matrices, starsTexture, stars4, SkyElement.END_SKY, 1F, 1F, 1F, darkMod6);
             matrices.popPose();
 
             matrices.pushPose();
             matrices.rotate(new Quaternionf().setAngleAxis(time * 3, axis1.x, axis1.y, axis1.z));
-            renderBuffer(renderPass, matrices, horizonTexture, stars1, RenderPipelines.STARS, 1, 1, 1, darkMod6);
+            renderBuffer(renderPass, matrices, horizonTexture, stars1, SkyElement.STARS, 1, 1, 1, darkMod6);
             matrices.popPose();
 
             matrices.pushPose();
             matrices.rotate(new Quaternionf().setAngleAxis(time2, axis2.x, axis2.y, axis2.z));
-            renderBuffer(renderPass, matrices, horizonTexture, stars2, RenderPipelines.STARS, 0.95f, 0.64f, 0.93f, darkMod6);
+            renderBuffer(renderPass, matrices, horizonTexture, stars2, SkyElement.STARS, 0.95f, 0.64f, 0.93f, darkMod6);
             matrices.popPose();
         }
 
@@ -150,9 +149,9 @@ public class EndSkyRenderer implements AutoCloseable {
     private void renderBuffer(
             RenderPass renderPass,
             PoseStack matrices,
-            AbstractTexture texture,
+            TextureHandle texture,
             IndexedBuffer vertexBuffer,
-            RenderPipeline pipeline,
+            SkyElement skyElement,
             float r,
             float g,
             float b,
@@ -164,10 +163,12 @@ public class EndSkyRenderer implements AutoCloseable {
                 .writeTransform(matrices.last().pose(), new Vector4f(r, g, b, a));
 
         renderPass.pushDebugGroup(() -> "Better End sky");
-        renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        renderPass.setPipeline(
+                RenderSystem.getCompiledPipeline(RenderPipelines.sky(new RenderPipelines.SkyParameters(skyElement)), renderPass.activeSubpass())
+        );
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", dynamicTransforms);
-        renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+        renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
         renderPass.setVertexBuffer(0, vertexBuffer.buffer.slice());
         renderPass.setIndexBuffer(indexBuffer, autoBuf.type());
         renderPass.drawIndexed(vertexBuffer.indexCount(), 1, 0, 0, 0);

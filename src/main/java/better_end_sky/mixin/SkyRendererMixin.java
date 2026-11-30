@@ -3,7 +3,6 @@ package better_end_sky.mixin;
 import better_end_sky.Mod;
 import better_end_sky.render.EndSkyRenderer;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -17,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class SkyRendererMixin {
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private static void reinitRenderer(TextureManager textureManager, AtlasManager atlasManager, RenderTarget renderTarget, CallbackInfo ci) {
+    private static void reinitRenderer(TextureManager textureManager, AtlasManager atlasManager, CallbackInfo ci) {
         Mod.endSkyRenderer = new EndSkyRenderer();
         Mod.endSkyRenderer.initTextures(textureManager);
     }
