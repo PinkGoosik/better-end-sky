@@ -210,7 +210,7 @@ public class EndSkyRenderer implements AutoCloseable {
     private IndexedBuffer buildBufferHorizon() {
         return buildBuffer(
                 0, 0, 0, 0,
-                (_builder, _minSize, _maxSize, _count, _seed) -> makeCylinder(_builder, 16, 50, 180)
+                (_builder, _, _, _, _) -> makeCylinder(_builder, 16, 50, 180)
         );
 
     }
