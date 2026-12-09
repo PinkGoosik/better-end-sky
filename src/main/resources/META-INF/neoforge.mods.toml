@@ -4,5 +4,6 @@ modId="better_end_sky" #mandatory
 version="${version}" #mandatory
 displayName="Better End Sky" #mandatory
 authors="BetterX Team"
+iconFile="assets/better_end_sky/icon.png"
 [[mixins]]
 config="better_end_sky.mixins.json"
