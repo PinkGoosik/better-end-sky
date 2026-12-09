@@ -4,7 +4,7 @@
   "version": "${version}",
 
   "name": "Better End Sky",
-  "description": "Ripoff of the Better End mod's sky renderer in a standalone mod for a client-side only usage.",
+  "description": "Skybox renderer from the Better End as a standalone mod for clients.",
   "authors": [
     "paulevs",
     "BetterX Team"
