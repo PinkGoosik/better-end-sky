@@ -23,7 +23,7 @@
 
   "depends": {
     "fabricloader": "*",
-    "minecraft": ">=26.4-rc.1 <27.1",
+    "minecraft": ">=26.4 <27.1",
     "java": ">=25"
   }
 }
